@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matchbook</title>
+<meta name="claude:search" content="Matchbook is a working build of the hash-signed, quantum-safe vote transactions Toly sketched for Solana on 18 December 2026. The page checks a real block of 2,000 one-time-signature votes in the browser, shown as a board of matches that light as each vote verifies, and compares his byte and bandwidth arithmetic with measured numbers. Red matchbook cover, dark striker board, white report sections. Also covers key state, crash tests and parameter sets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#c1121f;--deep:#8f0d17;--ink:#1a1512;--board:#211b17;--paper:#fff;--line:#e4ddd6;--flame:#ffd23f;--ok:#14f195;--ash:#8d857e;--soft:#6b625b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(30px,5vw,44px);margin-bottom:14px}h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.num,code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button{font:700 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+button[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+section{padding:56px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:28px 0 40px}
+.brand{display:flex;gap:10px;align-items:center;font:700 15px Archivo,sans-serif;margin-bottom:26px}
+.brand svg{flex:none}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:start}
+h1{font-size:clamp(40px,7.2vw,76px)}
+.hero p{font-size:17px;margin-top:16px}
+.quote{border-left:4px solid var(--flame);padding:2px 0 2px 14px;margin:18px 0 0;font-size:15px}
+.quote a{font-weight:700}
+.board{background:var(--board);border-radius:10px;padding:14px;box-shadow:0 0 0 4px var(--deep)}
+canvas{display:block;width:100%;border-radius:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stats div{font-size:13px;color:#d9cfc6}
+.stats b{display:block;font:700 clamp(18px,3.4vw,26px) "JetBrains Mono",monospace;color:#fff}
+#verdict{margin:10px 0 0;font-size:15px;color:#fff;min-height:3em}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.board button{color:#fff}.board button[aria-pressed=true]{color:var(--red)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header>
+<div class="wrap">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="11" y="9" width="4" height="15" rx="1" fill="#f3e2c0"/><ellipse cx="13" cy="6.5" rx="5" ry="6" fill="#ffd23f"/></svg>
+    Matchbook
+  </div>
+  <div class="hero">
+    <div>
+      <h1>The dumbest way works.</h1>
+      <p>On 18 December 2026 Toly sketched the simplest quantum-safe vote Solana could ship: one-time hash signatures, dumped into the block as 2,000 plain transactions. He put it at 400 bytes a vote and 20 MB/s per validator at worst. That was arithmetic in a post, not a measurement.</p>
+      <p>We built it and ran 2,000 validators through it. The board is your browser checking one real block of those votes, one match per validator. A key is a match: it strikes once.</p>
+      <p class="quote">His line: “Wots with 4 spends is 325 bytes.” Then the sum: 400 bytes a vote, 2,000 votes a block, five blocks a second, times five for worst-case repair. <a href="https://x.com/toly/status/2133938052234084524">toly, 18 Dec 2026</a></p>
+    </div>
+    <div class="board">
+      <canvas id="cv" width="600" height="480" role="img" aria-label="Board of 2,000 matches, one per validator vote. Each lights while its signature is checked and turns green when it is valid."></canvas>
+      <div class="stats">
+        <div><b id="s-ok">0</b>votes valid</div>
+        <div><b id="s-ms">0</b>ms to check</div>
+        <div><b id="s-h">0</b>hashes run</div>
+      </div>
+      <p id="verdict">Loading a block of real votes.</p>
+      <div class="ctl" role="group" aria-label="Board controls">
+        <button id="b-a" aria-pressed="true">128-bit, 360 B votes</button>
+        <button id="b-b" aria-pressed="false">192-bit, 1,064 B votes</button>
+        <button id="b-again">Strike again</button>
+        <button id="b-bend">Bend one vote</button>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+
+<style>
+.finding{font-size:19px;max-width:60ch}
+.metric{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 20px;padding:18px 0;border-top:1px solid var(--line)}
+.metric h3{align-self:center}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:22px;border-radius:3px;background:var(--ink);min-width:2px}
+.bar.t i{background:none;border:2px solid var(--ink)}
+.bar.m i{background:var(--red)}
+.bar span.v{display:flex;gap:10px;align-items:center}
+.bar b{font:700 14px "JetBrains Mono",monospace;white-space:nowrap}
+.legend{font-size:14px;color:var(--soft)}
+@media(max-width:700px){.metric{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,104px) minmax(0,1fr)}}
+</style>
+<section>
+<div class="wrap">
+  <h2>His arithmetic, run for real</h2>
+  <p class="finding" id="finding"></p>
+  <p class="legend">Bytes are exact, taken from the serialized blocks. The last row applies his own ×5 repair multiplier to the measured bytes; the network itself is not simulated.</p>
+  <div id="metrics"></div>
+</div>
+</section>
+
+<style>
+.dark{background:var(--ink);color:#fff}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:26px}
+.figs b{display:block;font:400 clamp(34px,5vw,54px)/1 Anton,sans-serif;color:var(--flame)}
+.figs p{font-size:15px;margin-top:8px;color:#e9e1d9}
+.dark .legend{color:#bdb3aa}
+@media(max-width:860px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="dark">
+<div class="wrap">
+  <h2>What a block costs to check</h2>
+  <p>The bytes hold. The 325-byte budget is paid in hashes: a signature that small needs wide chains, and every node has to walk them for all 2,000 votes, five blocks a second. <span id="cpu-trade"></span></p>
+  <div class="figs">
+    <div><b id="f-vh"></b><p>hashes to check one 360-byte vote</p></div>
+    <div><b id="f-vb"></b><p>milliseconds to check a whole block on one core</p></div>
+    <div><b id="f-core"></b><p>of one core, at five blocks a second</p></div>
+    <div><b id="f-sign"></b><p>milliseconds for a validator to sign its vote and make the next key</p></div>
+  </div>
+  <p class="legend" id="cpu-note" style="margin-top:22px"></p>
+</div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:24px}
+.cards>div{border-top:6px solid var(--red);padding-top:14px}
+.cards b.big{display:block;font:400 44px/1 Anton,sans-serif;color:var(--red);margin-bottom:8px}
+.cards p{font-size:15px}
+@media(max-width:860px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section>
+<div class="wrap">
+  <h2>The part the thread argued about: key state</h2>
+  <p>Avery Ching's reply was that stateful keys open a new class of risk when a validator crashes or restarts. That is true of any one-time signature, so we tested it instead of arguing.</p>
+  <div class="cards">
+    <div>
+      <b class="big" id="c-reuse"></b>
+      <h3>keys signed twice across <span id="c-votes"></span> million votes</h3>
+      <p>The signer writes the key number to disk before it signs. We crashed it at a random point in <span id="c-crashes"></span> of those votes. A signer that writes after sending let <span id="c-naive"></span> double-signs leave the machine in the same run. The cost of the safe order is one small disk write per vote, and <span id="c-burned"></span> keys thrown away unused.</p>
+    </div>
+    <div>
+      <b class="big" id="c-buf"></b>
+      <h3>bytes of on-chain key buffer per validator</h3>
+      <p>The sketch pre-allocates two epochs of keys. At 432,000 slots an epoch that is 864,000 keys, <span id="c-2e"></span> MB per validator. Because each vote carries its replacement key, a 32-key buffer ran <span id="c-slots"></span> slots with 2% of votes dropped and never fell below <span id="c-ahead"></span> unspent keys. The spare spends on each key did the refilling, at <span id="c-over"></span>% more bytes.</p>
+    </div>
+    <div>
+      <b class="big" id="c-restart"></b>
+      <h3>milliseconds from restart to a signed vote (128-bit, w=32)</h3>
+      <p>Keys come from a seed, so a restarted validator rebuilds its current key and signs. Nothing has to be re-registered. Each vote signs the next key, so in this build the chain of keys is carried by hash signatures alone.</p>
+      <p>Two clones of one validator can still sign different votes with one key. On one fork the chain takes the first and refuses the second as spent (<span id="c-ref"></span> of <span id="c-ref2"></span> in our test). It does not stop both signatures from existing. That needs operator discipline, as it does today.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<style>
+.alt{background:#f4f1ee}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;vertical-align:bottom}
+td{font-family:"JetBrains Mono",monospace}
+tr.pick td{background:#fff;font-weight:700}
+</style>
+<section class="alt">
+<div class="wrap">
+  <h2>The knobs</h2>
+  <p>Same design, four settings. Wider chains make smaller signatures that cost more hashes to check. The two 192-bit rows use the target sums from Table 13 of Anza's Alpenglow white paper v1.2. The 128-bit rows follow the same rule and are ours.</p>
+  <div class="scroll"><table id="knobs"><thead><tr><th>Setting</th><th>Signature</th><th>Vote</th><th>Block of 2,000</th><th>MB/s</th><th>MB/s ×5</th><th>Hashes to verify</th><th>Block check, 1 core</th><th>Hashes to sign</th><th>Hashes per new key</th></tr></thead><tbody></tbody></table></div>
+  <p class="legend" style="margin-top:14px" id="allspend"></p>
+</div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+ul{margin:0;padding-left:20px}li{margin-bottom:8px;max-width:64ch}
+pre{background:var(--ink);color:#f3ede6;padding:16px;border-radius:8px;font-size:14px;line-height:1.6;margin:0 0 12px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section>
+<div class="wrap two">
+  <div>
+    <h2>What this is not</h2>
+    <ul style="margin-top:18px">
+      <li>Not a network test. Votes are signed, packed into blocks and verified on one machine. Propagation, Turbine and repair are not simulated.</li>
+      <li>Not inside Agave. It is a standalone C program with its own vote format, written from the post.</li>
+      <li>Not audited. The target-sum Winternitz code is our own. Do not protect funds with it.</li>
+      <li>No stake weighting, forks or leader logic. Every validator casts one vote per slot.</li>
+      <li>Times are from one 2.3 GHz cloud core. Byte and hash counts do not depend on the machine.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Run it yourself</h2>
+    <p style="margin-top:18px">A C compiler and about twelve minutes on two cores reproduce every number on this page.</p>
+    <pre>make
+./bin/selftest
+./bin/crash
+./bin/sim --set 128-w256 --validators 2000 --slots 50
+./run_all.sh</pre>
+    <p class="legend">Sources: <a href="https://x.com/toly/status/2133938052234084524">Toly's post</a>, <a href="https://x.com/AveryChing/status/2133993500874260711">Avery Ching's reply</a>, Alpenglow white paper v1.2, section 5.2.</p>
+  </div>
+</div>
+</section>
+
+<script src="results.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), fmt=(x,d=0)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const R=window.MB_RESULTS, B=R.base, A=B['128-w256'], SLOTS_PER_S=5, TOLY={sig:325,vote:400,block:800000,mbs:4,mbs5:20};
+const mbs=r=>r.block_bytes_avg*SLOTS_PER_S/1e6;
+
+/* report sections */
+const hi=B['192-w32'], lo=B['192-w256'];
+$('finding').textContent=`At 128-bit hashes the sketch comes in under its own budget: ${fmt(A.vote_bytes)} bytes a vote and ${fmt(mbs(A)*5,1)} MB/s at his worst-case multiplier. At the 192-bit level Anza chose for Ax, the same design needs ${fmt(lo.vote_bytes)} to ${fmt(hi.vote_bytes)} bytes a vote, which is ${fmt(mbs(lo)*5,0)} to ${fmt(mbs(hi)*5,0)} MB/s.`;
+const rows=[
+ ['Signature, 4 spends',TOLY.sig,A.sig_bytes,hi.sig_bytes,v=>fmt(v)+' B'],
+ ['Vote transaction',TOLY.vote,A.vote_bytes,hi.vote_bytes,v=>fmt(v)+' B'],
+ ['Block of 2,000 votes',TOLY.block,A.block_bytes_avg,hi.block_bytes_avg,v=>fmt(v/1000)+' KB'],
+ ['Per second, 200 ms slots',TOLY.mbs,mbs(A),mbs(hi),v=>fmt(v,1)+' MB/s'],
+ ['With his ×5 ceiling',TOLY.mbs5,mbs(A)*5,mbs(hi)*5,v=>fmt(v,1)+' MB/s']];
+$('metrics').innerHTML=rows.map(([name,t,m,h,f])=>{const mx=Math.max(t,m,h);const bar=(cls,lab,v)=>`<div class="bar ${cls}"><span>${lab}</span><span class="v"><i style="width:${Math.max(1,v/mx*78)}%"></i><b>${f(v)}</b></span></div>`;
+ return `<div class="metric"><h3>${name}</h3><div class="bars">${bar('t','Toly\u2019s post',t)}${bar('m','Measured, 128-bit',m)}${bar('','Measured, 192-bit',h)}</div></div>`}).join('');
+$('f-vh').textContent=fmt(A.verify_hashes_per_vote);
+$('f-vb').textContent=fmt(A.verify_ms_per_block);
+$('f-core').textContent=fmt(A.verify_ms_per_block*SLOTS_PER_S/10)+'%';
+$('f-sign').textContent=fmt((A.sign_us_per_vote+A.keygen_us_per_key)/1000,1);
+const n32=B['128-w32'];
+$('cpu-trade').textContent=`Narrower chains at the same 128-bit level check a block in ${fmt(n32.verify_ms_per_block)} ms instead of ${fmt(A.verify_ms_per_block)}, at ${fmt(n32.vote_bytes)} bytes a vote and ${fmt(mbs(n32)*5,0)} MB/s worst case.`;
+$('cpu-note').textContent=`Measured on one 2.3 GHz Xeon core with SHA-NI at ${fmt(A.hash_ns)} ns per hash. It is a slow core: the 192-bit row Anza recommends took ${fmt(hi.verify_us_per_vote,1)} µs per vote here, and Anza reports 7.5 µs for that row on an Apple M4 Max. Hash counts are the number to carry to other hardware.`;
+const C=R.crash, L=R.loss, n=A.hash_bytes;
+$('c-reuse').textContent=fmt(C.reserve_first.keys_signed_twice);
+$('c-votes').textContent=fmt(C.votes_per_mode/1e6);
+$('c-crashes').textContent=fmt(C.reserve_first.crashes);
+$('c-naive').textContent=fmt(C.naive.double_signs_that_left_the_machine);
+$('c-burned').textContent=fmt(C.reserve_first.keys_burned_unused);
+$('c-buf').textContent=fmt(A.buffer_state_bytes_per_validator);
+$('c-2e').textContent=fmt(864000*n/1e6,1);
+$('c-slots').textContent=fmt(L.slots);
+$('c-ahead').textContent=fmt(L.min_unspent_ahead);
+$('c-over').textContent=fmt((L.tx_total/(L.validators*L.slots-L.lost_votes)-1)*100,1);
+$('c-restart').textContent=fmt(C.real_signatures.restart_to_signed_vote_ms,1);
+$('c-ref').textContent=fmt(C.real_signatures.second_refused_as_spent);
+$('c-ref2').textContent=fmt(C.real_signatures.first_landed);
+$('knobs').tBodies[0].innerHTML=['128-w256','128-w32','192-w256','192-w32'].map(k=>{const r=B[k];
+ return `<tr class="${k==='128-w256'?'pick':''}"><td>${r.security_bits}-bit, w=${r.w}</td><td>${fmt(r.sig_bytes)} B</td><td>${fmt(r.vote_bytes)} B</td><td>${fmt(r.block_bytes_avg/1000)} KB</td><td>${fmt(mbs(r),1)}</td><td>${fmt(mbs(r)*5,1)}</td><td>${fmt(r.verify_hashes_per_vote)}</td><td>${fmt(r.verify_ms_per_block)} ms</td><td>${fmt(r.sign_hashes_per_vote)}</td><td>${fmt(r.keygen_hashes_per_key)}</td></tr>`}).join('');
+const W=R.allspends;
+$('allspend').textContent=`Worst case for the first row, every validator using all four spends in every slot: ${fmt(W.tx_per_block_avg)} transactions and ${fmt(W.block_bytes_avg/1e6,2)} MB per block, ${fmt(mbs(W),1)} MB/s before any multiplier, ${fmt(W.verify_ms_per_block)} ms to check on one core.`;
+
+/* the board */
+const cv=$('cv'), g=cv.getContext('2d'), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FILES={a:'block-128-w256.bin',b:'block-192-w32.bin'}, cache={};
+let N=2000, state=new Uint8Array(N), flare=new Float32Array(N), cols=50, cell=12, run=0, cur='a', pool=null, solo=null;
+function size(){const w=cv.clientWidth||600; cols=w<420?40:50; const rws=Math.ceil(N/cols); cell=w/cols; const dpr=Math.min(2,devicePixelRatio||1); cv.width=Math.round(w*dpr); cv.height=Math.round(rws*cell*1.25*dpr); cv.style.height=rws*cell*1.25+'px'; g.setTransform(dpr,0,0,dpr,0,0); draw()}
+function draw(){const h=cell*1.25; g.fillStyle='#211b17'; g.fillRect(0,0,cv.width,cv.height);
+ for(let i=0;i<N;i++){const x=(i%cols+.5)*cell, y=Math.floor(i/cols)*h+cell*.5, s=state[i], f=flare[i];
+  g.fillStyle='#cdb58a'; g.fillRect(x-cell*.07,y,cell*.14,h*.55);
+  if(f>0){g.fillStyle=`rgba(255,210,63,${.35*f})`; g.beginPath(); g.arc(x,y,cell*.62,0,7); g.fill()}
+  g.fillStyle=f>0.05?'#ffd23f':s===1?'#14f195':s===2?'#8d857e':'#d62839';
+  g.beginPath(); g.ellipse(x,y,cell*.27,cell*.34,0,0,7); g.fill();
+  if(s===2&&f<=0.05){g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(x-cell*.3,y-cell*.3);g.lineTo(x+cell*.3,y+cell*.3);g.stroke()}}}
+const wasmBytes=()=>{const b=atob(window.MB_WASM), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i); return u};
+const workerSrc=`let x;onmessage=async e=>{const m=e.data;
+ if(m.t==='init'){x=(await WebAssembly.instantiate(m.wasm,{})).instance.exports;postMessage({t:'ready'})}
+ else if(m.t==='load'){new Uint8Array(x.memory.buffer,x.mb_file(),m.file.length).set(m.file);const n=x.mb_load(m.file.length);if(m.flip>=0)x.mb_flip(m.flip,120);postMessage({t:'loaded',n,slot:x.mb_slot(),vb:x.mb_vote_size()})}
+ else if(m.t==='check'){const h=x.mb_hashes();x.mb_check(m.from,m.to);const r=new Uint8Array(x.memory.buffer,x.mb_res()+m.from,m.to-m.from).slice();postMessage({t:'res',run:m.run,from:m.from,r,h:x.mb_hashes()-h},[r.buffer])}}`;
+const ask=(w,msg)=>new Promise((res,rej)=>{w.onmessage=e=>res(e.data); w.onerror=()=>rej(new Error('worker failed')); w.postMessage(msg)});
+async function getPool(){ if(pool) return pool; const n=Math.max(1,Math.min(8,navigator.hardwareConcurrency||4)), url=URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'})), ws=[];
+ for(let i=0;i<n;i++){const w=new Worker(url); await ask(w,{t:'init',wasm:wasmBytes()}); ws.push(w)} return pool=ws}
+async function getFile(k){ if(!cache[k]){const r=await fetch(FILES[k]); if(!r.ok) throw new Error('block file missing'); cache[k]=new Uint8Array(await r.arrayBuffer())} return cache[k]}
+async function strike(bend){ const me=++run; $('verdict').textContent='Loading a block of real votes.';
+ let file, ws=null, info;
+ try{ file=await getFile(cur) }catch(e){ $('verdict').textContent='Could not load the block: '+e.message; return }
+ const flip=bend?Math.floor(Math.random()*2000):-1;
+ try{ ws=await getPool(); for(const w of ws) info=await ask(w,{t:'load',file,flip}) }
+ catch(e){ ws=null; if(!solo) solo=(await WebAssembly.instantiate(wasmBytes(),{})).instance.exports;
+  new Uint8Array(solo.memory.buffer,solo.mb_file(),file.length).set(file); info={n:solo.mb_load(file.length),slot:solo.mb_slot(),vb:solo.mb_vote_size()}; if(flip>=0) solo.mb_flip(flip,120) }
+ if(me!==run) return;
+ if(info.n<0){ $('verdict').textContent='Bad block file.'; return }
+ N=info.n; state=new Uint8Array(N); flare=new Float32Array(N); size();
+ let ok=0, done=0, hashes=0, ms=0, next=0; const step=25, t0=performance.now();
+ $('verdict').textContent=`Checking slot ${fmt(info.slot)}: ${fmt(N)} votes, ${fmt(N*info.vb/1000)} KB.`;
+ const take=(from,r,h)=>{ for(let j=0;j<r.length;j++){state[from+j]=r[j]?1:2; flare[from+j]=still?0:1; ok+=r[j]} done+=r.length; hashes+=h; ms=performance.now()-t0;
+  $('s-ok').textContent=fmt(ok); $('s-ms').textContent=fmt(ms); $('s-h').textContent=fmt(hashes) };
+ if(ws) for(const w of ws){ const feed=()=>{ if(me!==run||next>=N) return; const from=next; next=Math.min(N,next+step); w.postMessage({t:'check',run:me,from,to:next}) };
+   w.onmessage=e=>{ const m=e.data; if(m.t!=='res'||m.run!==me) return; take(m.from,m.r,m.h); feed() }; feed() }
+ const tick=()=>{ if(me!==run) return;
+  if(!ws&&next<N){ const from=next, h0=solo.mb_hashes(); next=Math.min(N,next+step*2); solo.mb_check(from,next); take(from,new Uint8Array(solo.memory.buffer,solo.mb_res()+from,next-from),solo.mb_hashes()-h0) }
+  let live=false; for(let j=0;j<N;j++) if(flare[j]>0){flare[j]=Math.max(0,flare[j]-.1); live=true}
+  draw();
+  if(done<N||live) requestAnimationFrame(tick);
+  else{ const th=ws?ws.length:1; $('verdict').textContent=(flip>=0?`Vote ${fmt(flip)} had one bit changed and was refused. `:'')+`${fmt(ok)} of ${fmt(N)} valid in ${fmt(ms)} ms on ${th} thread${th>1?'s':''} of this device. Blocks arrive every 200 ms, so this device ${ms<=200?'keeps up with the chain\u2019s votes from a browser tab.':'would need about '+Math.ceil(ms/200*th)+' threads to keep up from a browser tab.'}` } };
+ requestAnimationFrame(tick)}
+const pick=k=>{cur=k; $('b-a').setAttribute('aria-pressed',k==='a'); $('b-b').setAttribute('aria-pressed',k==='b'); strike(false)};
+$('b-a').onclick=()=>pick('a'); $('b-b').onclick=()=>pick('b'); $('b-again').onclick=()=>strike(false); $('b-bend').onclick=()=>strike(true);
+$('b-a').textContent=`128-bit, ${fmt(A.vote_bytes)} B votes`; $('b-b').textContent=`192-bit, ${fmt(hi.vote_bytes)} B votes`;
+const ro=new ResizeObserver(()=>size()); ro.observe(cv);
+strike(false);
+}
+</script>
+</body>
+</html>
