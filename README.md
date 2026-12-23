@@ -1,4 +1,6 @@
-# Matchbook
+# Dumbvote
+
+Toly called it "the dumbest way to do this". This is that way, built.
 
 A working build of the quantum-safe vote Toly sketched for Solana on 18 December 2026
 ([post](https://x.com/toly/status/2133938052234084524)): validators sign votes with one-time hash
@@ -52,7 +54,7 @@ make
 `sim` options: `--set`, `--validators`, `--slots`, `--depth` (key buffer size), `--loss` (share of votes dropped),
 `--fallback` (share of validators using all four spends), `--dump FILE SLOT` (export a block for the browser).
 
-Browser build: `clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -Wl,--no-entry -Wl,--strip-all -Wl,--initial-memory=8388608 -o docs/matchbook.wasm src/wasm.c src/sha256.c src/wots.c src/vote.c`,
+Browser build: `clang --target=wasm32 -O3 -nostdlib -ffreestanding -fno-builtin -Wl,--no-entry -Wl,--strip-all -Wl,--initial-memory=8388608 -o docs/dumbvote.wasm src/wasm.c src/sha256.c src/wots.c src/vote.c`,
 then `python3 tools/make_results.py` and serve `docs/`.
 
 ## Limits
