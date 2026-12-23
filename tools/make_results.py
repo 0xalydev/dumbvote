@@ -6,7 +6,7 @@ def load(name): return json.loads((root / "results" / name).read_text())
 sets = ["128-w256", "128-w32", "192-w256", "192-w32"]
 R = {"base": {s: load(f"base-{s}.json") for s in sets}, "loss": load("loss2-128-w256.json"),
      "allspends": load("allspends-128-w256.json"), "crash": load("crash.json")}
-wasm = base64.b64encode((root / "docs" / "matchbook.wasm").read_bytes()).decode()
+wasm = base64.b64encode((root / "docs" / "dumbvote.wasm").read_bytes()).decode()
 (root / "docs" / "results.js").write_text("window.MB_RESULTS = " + json.dumps(R, indent=1) + ";\nwindow.MB_WASM = \"" + wasm + "\";\n")
 mbs = lambda r: r["block_bytes_avg"] * 5 / 1e6
 out = ["# Results", "", "2,000 validators, 50 slots, one vote per validator per slot, every vote verified. Bytes and hash counts are exact.",
