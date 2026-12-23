@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Matchbook</title>
-<meta name="claude:search" content="Matchbook is a working build of the hash-signed, quantum-safe vote transactions Toly sketched for Solana on 18 December 2026. The page checks a real block of 2,000 one-time-signature votes in the browser, shown as a board of matches that light as each vote verifies, and compares his byte and bandwidth arithmetic with measured numbers. Red matchbook cover, dark striker board, white report sections. Also covers key state, crash tests and parameter sets.">
+<title>Dumbvote</title>
+<meta name="claude:search" content="Dumbvote is a working build of the hash-signed, quantum-safe vote transactions Toly sketched for Solana on 18 December 2026. The page checks a real block of 2,000 one-time-signature votes in the browser, shown as a board of matches that light as each vote verifies, and compares his byte and bandwidth arithmetic with measured numbers. Red matchbook cover, dark striker board, white report sections. Also covers key state, crash tests and parameter sets.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ canvas{display:block;width:100%;border-radius:4px}
 <div class="wrap">
   <div class="brand">
     <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="11" y="9" width="4" height="15" rx="1" fill="#f3e2c0"/><ellipse cx="13" cy="6.5" rx="5" ry="6" fill="#ffd23f"/></svg>
-    Matchbook
+    Dumbvote
   </div>
   <div class="hero">
     <div>
@@ -193,12 +193,14 @@ pre{background:var(--ink);color:#f3ede6;padding:16px;border-radius:8px;font-size
   <div>
     <h2>Run it yourself</h2>
     <p style="margin-top:18px">A C compiler and about twelve minutes on two cores reproduce every number on this page.</p>
-    <pre>make
+    <pre>git clone https://github.com/0xalydev/dumbvote
+cd dumbvote
+make
 ./bin/selftest
 ./bin/crash
 ./bin/sim --set 128-w256 --validators 2000 --slots 50
 ./run_all.sh</pre>
-    <p class="legend">Sources: <a href="https://x.com/toly/status/2133938052234084524">Toly's post</a>, <a href="https://x.com/AveryChing/status/2133993500874260711">Avery Ching's reply</a>, Alpenglow white paper v1.2, section 5.2.</p>
+    <p class="legend">Code: <a href="https://github.com/0xalydev/dumbvote">github.com/0xalydev/dumbvote</a>. Sources: <a href="https://x.com/toly/status/2133938052234084524">Toly's post</a>, <a href="https://x.com/AveryChing/status/2133993500874260711">Avery Ching's reply</a>, Alpenglow white paper v1.2, section 5.2.</p>
   </div>
 </div>
 </section>
