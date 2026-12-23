@@ -1,4 +1,4 @@
-/* matchbook sim: N validators cast real hash-signed votes into blocks; every vote is verified.
+/* dumbvote sim: N validators cast real hash-signed votes into blocks; every vote is verified.
  * Bytes and hash counts are exact. Times are for this machine. Nothing here models the network. */
 #define _GNU_SOURCE
 #include <stdio.h>
