@@ -1,6 +1,7 @@
 #!/bin/sh
 # Reproduces every number in RESULTS.md. Takes about 12 minutes on 2 cores.
 set -e
+mkdir -p results
 make -s all
 ./bin/selftest
 ./bin/crash results/crash.json

@@ -17,7 +17,7 @@ This repo runs that design with 2,000 validators and real signatures, and measur
 - A signer that writes the key number to disk before signing reused no key in 5 million votes with 100,000 random crashes. One that writes afterwards did.
 - Two epochs of pre-allocated keys is about 14 MB of state per validator. A 32-key buffer was enough in our runs, because every vote carries its replacement.
 
-Everything is in [RESULTS.md](RESULTS.md), produced by `./run_all.sh`.
+Everything is in [RESULTS.md](RESULTS.md), produced by `sh run_all.sh`.
 
 ## How it maps to the post
 
@@ -48,7 +48,7 @@ make
 ./bin/selftest
 ./bin/crash
 ./bin/sim --set 128-w256 --validators 2000 --slots 50
-./run_all.sh          # every number in RESULTS.md, about 12 minutes on 2 cores
+sh run_all.sh         # every number in RESULTS.md, about 12 minutes on 2 cores
 ```
 
 `sim` options: `--set`, `--validators`, `--slots`, `--depth` (key buffer size), `--loss` (share of votes dropped),

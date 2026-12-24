@@ -1,7 +1,7 @@
 # Results
 
 2,000 validators, 50 slots, one vote per validator per slot, every vote verified. Bytes and hash counts are exact.
-Times are from one 2.3 GHz Xeon core with SHA-NI (55 ns per hash).
+Times are from one 2.3 GHz Xeon core with SHA-NI (55 to 61 ns per hash across the four runs).
 
 | Setting | Signature | Vote | Block | MB/s | MB/s x5 | Verify hashes | Block check, 1 core | Sign hashes | Hashes per key |
 |---|---|---|---|---|---|---|---|---|---|
