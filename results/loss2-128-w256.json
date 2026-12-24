@@ -1,0 +1,11 @@
+{
+ "set":"128-w256","hash_bytes":16,"w":256,"chains":16,"target_sum":2774,"security_bits":128,
+ "validators":2000,"slots":50,"depth":32,"grace":4,"loss":0.0200,"fallback":0.00,"sha_ni":1,"threads":2,
+ "sig_bytes":304,"vote_bytes":360,"tx_total":99963,"accepted":99963,"rejected":0,"lost_votes":1983,"negative_controls_ok":1,
+ "block_bytes_avg":719733.6,"block_bytes_max":728280,"tx_per_block_avg":1999.26,
+ "hash_ns":55.01,
+ "verify_hashes_per_vote":1318.0,"verify_us_per_vote":72.58,"verify_ms_per_block":145.111,
+ "sign_hashes_per_vote":19112.8,"sign_us_per_vote":1456.48,"grind_tries_avg":16314.8,
+ "keygen_hashes_per_key":16407.0,"keygen_us_per_key":945.67,"keys_generated":99963,"prefill_keys":56000,"prefill_wall_s":27.09,
+ "min_unspent_ahead":27,"buffer_state_bytes_per_validator":552
+}

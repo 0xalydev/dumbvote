@@ -1,0 +1,6 @@
+{
+ "votes_per_mode":5000000,"crash_chance_per_vote":0.02,
+ "reserve_first":{"crashes":100078,"keys_signed_twice":0,"double_signs_that_left_the_machine":0,"keys_burned_unused":25116},
+ "naive":{"crashes":100078,"keys_signed_twice":50110,"double_signs_that_left_the_machine":24994,"keys_burned_unused":0},
+ "real_signatures":{"set":"128-w32","trials":2000,"pairs_where_both_signatures_verify":2000,"first_landed":1000,"second_refused_as_spent":1000,"second_accepted_when_first_never_landed":1000,"restart_to_signed_vote_ms":1.539}
+}
