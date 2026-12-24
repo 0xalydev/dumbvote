@@ -10,7 +10,7 @@ wasm = base64.b64encode((root / "docs" / "dumbvote.wasm").read_bytes()).decode()
 (root / "docs" / "results.js").write_text("window.MB_RESULTS = " + json.dumps(R, indent=1) + ";\nwindow.MB_WASM = \"" + wasm + "\";\n")
 mbs = lambda r: r["block_bytes_avg"] * 5 / 1e6
 out = ["# Results", "", "2,000 validators, 50 slots, one vote per validator per slot, every vote verified. Bytes and hash counts are exact.",
-       "Times are from one 2.3 GHz Xeon core with SHA-NI (%.0f ns per hash)." % R["base"]["128-w256"]["hash_ns"], "",
+       "Times are from one 2.3 GHz Xeon core with SHA-NI (%.0f to %.0f ns per hash across the four runs)." % (min(r["hash_ns"] for r in R["base"].values()), max(r["hash_ns"] for r in R["base"].values())), "",
        "| Setting | Signature | Vote | Block | MB/s | MB/s x5 | Verify hashes | Block check, 1 core | Sign hashes | Hashes per key |", "|---|---|---|---|---|---|---|---|---|---|"]
 for s in sets:
     r = R["base"][s]
